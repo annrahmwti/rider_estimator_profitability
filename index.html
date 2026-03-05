@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gonsave · Rider Profitability Estimator</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange:   #cb3c04;
+  --orange-l: #e04910;
+  --charcoal: #2c2c2c;
+  --teal:     #37b09b;
+  --teal-l:   #44c9b1;
+  --white:    #ffffff;
+  --blush:    #dfd2d4;
+  --bg:       #f7f4f4;
+  --bg2:      #efefed;
+  --border:   #e2d8d9;
+  --muted:    #8a7e80;
+  --text:     #2c2c2c;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Mulish', sans-serif;
+  font-weight: 400;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle texture overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23cb3c04' fill-opacity='0.022'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--white);
+  border-bottom: 3px solid var(--orange);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(203,60,4,0.08);
+}
+
+.header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Logo recreation */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  text-decoration: none;
+}
+
+.logo-bubble {
+  background: var(--orange);
+  border-radius: 50%;
+  width: 46px; height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.logo-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 10px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 0px solid transparent;
+  border-top: 8px solid var(--orange);
+}
+
+.logo-bubble-text {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  color: white;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.logo-wordmark {
+  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.logo-name {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--charcoal);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.logo-tagline {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 300;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  line-height: 1;
+  margin-top: 3px;
+}
+
+.header-badge {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--charcoal);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  right: -80px; top: -80px;
+  width: 360px; height: 360px;
+  background: var(--orange);
+  border-radius: 50%;
+  opacity: 0.12;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  left: -40px; bottom: -100px;
+  width: 280px; height: 280px;
+  background: var(--teal);
+  border-radius: 50%;
+  opacity: 0.1;
+}
+
+.hero-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 56px 32px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.hero-left { flex: 1; }
+
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  font-weight: 800;
+  font-size: clamp(28px, 4vw, 42px);
+  color: var(--white);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--orange);
+}
+
+.hero-sub {
+  font-size: 15px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.7;
+  max-width: 420px;
+}
+
+/* Speech bubble pair (brand motif) */
+.hero-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.bubble {
+  border-radius: 16px;
+  padding: 14px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  max-width: 220px;
+  position: relative;
+}
+
+.bubble-dark {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.85);
+  border-radius: 16px 16px 16px 4px;
+  align-self: flex-start;
+}
+
+.bubble-orange {
+  background: var(--orange);
+  color: white;
+  border-radius: 16px 16px 4px 16px;
+  align-self: flex-end;
+  font-weight: 700;
+}
+
+@media(max-width: 680px) {
+  .hero-bubbles { display: none; }
+  .hero-inner { padding: 40px 24px; }
+}
+
+/* ── MAIN WRAP ── */
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── SECTION LABEL ── */
+.sec-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sec-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 16px rgba(44,44,44,0.04);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.card-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.card-icon.orange { background: rgba(203,60,4,0.1); }
+.card-icon.teal   { background: rgba(55,176,155,0.12); }
+
+.card-title {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--charcoal);
+  letter-spacing: -0.3px;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+/* ── FORM ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+@media(max-width: 600px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .wrap { padding: 24px 20px 60px; }
+}
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+
+label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+input[type="number"], select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--charcoal);
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: 'Mulish', sans-serif;
+  font-weight: 600;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  width: 100%;
+}
+
+input:focus, select:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(203,60,4,0.08);
+  background: white;
+}
+
+select option { background: white; }
+
+/* Toggle group */
+.toggle-group {
+  display: flex;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 11px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Mulish', sans-serif;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  transition: all 0.18s;
+  letter-spacing: 0.3px;
+}
+
+.toggle-btn.active {
+  background: var(--orange);
+  color: white;
+}
+
+.toggle-btn.teal-toggle.active {
+  background: var(--teal);
+  color: white;
+}
+
+/* Divider inside card */
+.form-divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+
+/* ── CTA BUTTON ── */
+.btn-estimate {
+  width: 100%;
+  padding: 18px 24px;
+  background: var(--orange);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Mulish', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(203,60,4,0.25);
+}
+
+.btn-estimate:hover {
+  background: var(--orange-l);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(203,60,4,0.32);
+}
+
+.btn-estimate:active { transform: translateY(0); }
+
+/* ── RESULTS ── */
+#results {
+  display: none;
+  animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Profitability hero card */
+.prof-card {
+  border-radius: 20px;
+  padding: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.prof-card.high {
+  background: linear-gradient(135deg, #37b09b, #2a9080);
+  color: white;
+}
+
+.prof-card.normal {
+  background: linear-gradient(135deg, #e8a020, #c8881a);
+  color: white;
+}
+
+.prof-card.low {
+  background: linear-gradient(135deg, #cb3c04, #a83003);
+  color: white;
+}
+
+.prof-card::before {
+  content: '';
+  position: absolute;
+  right: -60px; top: -60px;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+
+.prof-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 8px;
+}
+
+.prof-title {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.prof-desc {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.85;
+  max-width: 460px;
+  line-height: 1.6;
+}
+
+.prof-icon { font-size: 56px; flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15)); }
+
+@media(max-width:580px) { .prof-icon { display: none; } .prof-card { padding: 28px 24px; } }
+
+/* Metrics */
+.metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+@media(max-width:580px) { .metric-row { grid-template-columns: 1fr; } }
+
+.metric-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(44,44,44,0.04);
+}
+
+.metric-stripe {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+}
+
+.metric-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  margin-top: 6px;
+}
+
+.metric-val {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--charcoal);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.metric-val sup {
+  font-size: 18px;
+  font-weight: 700;
+  vertical-align: super;
+  letter-spacing: 0;
+}
+
+.metric-val sub {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  vertical-align: baseline;
+  letter-spacing: 0;
+}
+
+.metric-note {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* Zone pill */
+.zone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(55,176,155,0.1);
+  border: 1.5px solid rgba(55,176,155,0.3);
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+.zone-note {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Benchmark bars */
+.bench-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.bench-row:last-child { margin-bottom: 0; }
+
+.bench-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  width: 116px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bench-track {
+  flex: 1;
+  height: 10px;
+  background: var(--bg2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.bench-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+
+.bench-amt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--charcoal);
+  width: 52px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Insights */
+.insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:600px) { .insights-grid { grid-template-columns: 1fr; } }
+
+.insight-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  gap: 12px;
+}
+
+.ins-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ins-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--charcoal);
+  margin-bottom: 4px;
+}
+
+.ins-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* Model suggestion strip */
+.model-strip {
+  background: var(--charcoal);
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.model-badge {
+  background: var(--orange);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.model-text {
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  font-weight: 400;
+  line-height: 1.6;
+  flex: 1;
+}
+
+.model-text strong { color: rgba(255,255,255,0.9); font-weight: 700; }
+
+/* Footer */
+footer {
+  background: var(--charcoal);
+  margin-top: 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-bubble {
+  background: var(--orange);
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.footer-bubble-txt {
+  font-weight: 900; font-size: 14px; color: white; letter-spacing: -0.5px;
+}
+
+.footer-name {
+  font-weight: 800;
+  font-size: 18px;
+  color: white;
+  letter-spacing: -0.3px;
+}
+
+.footer-note {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 300;
+  line-height: 1.8;
+  text-align: right;
+}
+
+@media(max-width:500px) { .footer-note { text-align: left; } }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <img src="data:image/png;base64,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uM9PXA+oL0IgMBpKUxd0KeJrMYADAMb52+nf4r4gttvgphTRUVO2IN5eURjBG2c7fij6gvUiAwCiow3lFJAG8gjx3Y+aDkN+Gd8JLRUc0ccctJBIyP8Aa2ujBDdsbDy2WdEB5jb6Al5NFTEvdzv+Sb4nb7nbc7n6yv00NEXtk9kgD2nma4MAIOebr8cn6V6EQGOSnp5A4SQRPDiS7mYDk8vLk/Rt8NljdQ0Tm8rqOnLcBuDGMYGSB+c/WV6EQGB9HSPaWvpYHAnJBjBzuT+lzvrPqjKOkZK+VtLA2R55nOEYy47jJP0n6z6rOiAwS0VFK9j5aSne5gAYXRgloHTHphfb4YXsex8UbmvOXgtBDj7/AF6BZEQGE0lKYu6NND3Z+97sY+by9P4u3w2SKkpYg0R00LA35obGBjr/AHnfWfVZkQHnfQUL3se+jp3PjcHMcYgS0jGCNtj4W/UPRfpoqMlhNJASz5vyY8OwG30AD6B6LOiA+IYYoI+7hiZGzrysaAPzL7REAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB//Z" alt="Gonsave" style="height:48px;width:auto;display:block;">
+    </div>
+    <div class="header-badge">Created by Gonsave · Singapore</div>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Rider Intelligence Tool</div>
+      <h1 class="hero-title">
+        Predict your earnings<br>before you <em>take the order.</em>
+      </h1>
+      <p class="hero-sub">
+        A Gonsave intelligence tool for delivery riders in Singapore. Enter your order details and instantly see predicted income, cost-per-order, and profitability classification.
+      </p>
+    </div>
+    <div class="hero-bubbles">
+      <div class="bubble bubble-dark">You make the decisions</div>
+      <div class="bubble bubble-orange">We show you where to save and how to win</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="wrap">
+
+  <!-- FORM -->
+  <div class="sec-label" style="margin-top:0">Order Parameters</div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon orange">📦</div>
+      <div>
+        <div class="card-title">Delivery Details</div>
+        <div class="card-desc">Enter the specifics of this order</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="field">
+        <label>Distance (km)</label>
+        <input type="number" id="km" min="0.1" max="20" step="0.1" value="3.0" placeholder="e.g. 3.5">
+      </div>
+      <div class="field">
+        <label>Hour of Day</label>
+        <select id="hour" onchange="autoSetPeak(this.value)">
+          <option value="0">00:00 — Midnight</option>
+          <option value="1">01:00 — Late night</option>
+          <option value="2">02:00 — Late night</option>
+          <option value="3">03:00 — Late night</option>
+          <option value="4">04:00 — Early morning</option>
+          <option value="5">05:00 — Early morning</option>
+          <option value="6">06:00 — Morning</option>
+          <option value="7">07:00 — Morning</option>
+          <option value="8">08:00 — Morning</option>
+          <option value="9">09:00 — Late morning</option>
+          <option value="10">10:00 — Late morning</option>
+          <option value="11">11:00 — Lunch peak 🔥</option>
+          <option value="12" selected>12:00 — Lunch peak 🔥</option>
+          <option value="13">13:00 — Lunch peak 🔥</option>
+          <option value="14">14:00 — Lunch peak 🔥</option>
+          <option value="15">15:00 — Afternoon</option>
+          <option value="16">16:00 — Afternoon</option>
+          <option value="17">17:00 — Dinner peak 🔥</option>
+          <option value="18">18:00 — Dinner peak 🔥</option>
+          <option value="19">19:00 — Dinner peak 🔥</option>
+          <option value="20">20:00 — Dinner peak 🔥</option>
+          <option value="21">21:00 — Evening</option>
+          <option value="22">22:00 — Evening</option>
+          <option value="23">23:00 — Late night</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="field">
+        <label>Number of Stops</label>
+        <select id="stops">
+          <option value="0">1 stop — Single order</option>
+          <option value="2">2 stops — Stacked ×2</option>
+          <option value="3">3 stops — Stacked ×3</option>
+          <option value="4">4 stops — Stacked ×4</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Delivery Zone</label>
+        <select id="zone">
+          <option value="Far East">Far East</option>
+          <option value="Sengkang">Sengkang</option>
+          <option value="Ang Mo Kio">Ang Mo Kio</option>
+          <option value="SG South">SG South</option>
+          <option value="Woodlands">Woodlands</option>
+          <option value="Geylang">Geylang</option>
+          <option value="Jurong West">Jurong West</option>
+          <option value="Jurong East">Jurong East</option>
+          <option value="Bukit Panjang">Bukit Panjang</option>
+          <option value="Yishun">Yishun</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="form-divider">
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Day Type</label>
+        <div class="toggle-group">
+          <button class="toggle-btn teal-toggle active" onclick="setToggle('day','weekday',this)">📅 Weekday</button>
+          <button class="toggle-btn teal-toggle" onclick="setToggle('day','weekend',this)">🎉 Weekend</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Peak Status</label>
+        <div id="peak-indicator" style="background:rgba(203,60,4,0.08);border:1.5px solid rgba(203,60,4,0.25);border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;color:var(--orange);">🔥 Lunch Peak (11–14h)</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-estimate" onclick="estimate()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    Estimate Profitability
+  </button>
+
+  <!-- ── RESULTS ── -->
+  <div id="results">
+
+    <div style="height:40px"></div>
+    <div class="sec-label">Prediction Output</div>
+
+    <!-- Profitability card -->
+    <div id="prof-card" class="prof-card high">
+      <div>
+        <div class="prof-eyebrow">Profitability Classification</div>
+        <div class="prof-title" id="prof-title">Highly Profitable</div>
+        <div class="prof-desc" id="prof-desc">Placeholder</div>
+      </div>
+      <div class="prof-icon" id="prof-icon">🚀</div>
+    </div>
+
+    <!-- Metric cards -->
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="metric-stripe" style="background:var(--teal)"></div>
+        <div class="metric-lbl">Predicted Income</div>
+        <div class="metric-val" id="m-income"><sup>$</sup>0.00</div>
+        <div class="metric-note" id="m-income-note">excl. tip · delivery fee + adjustment</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-stripe" style="background:var(--orange)"></div>
+        <div class="metric-lbl">Cost Per Order</div>
+        <div class="metric-val" id="m-cost"><sup>$</sup>0.00</div>
+        <div class="metric-note" id="m-cost-note">platform-side estimate</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-stripe" style="background:var(--charcoal)"></div>
+        <div class="metric-lbl">Hourly Rate</div>
+        <div class="metric-val" id="m-hourly"><sup>$</sup>0.00<sub>/hr</sub></div>
+        <div class="metric-note" id="m-hourly-note">annualised from delivery time</div>
+      </div>
+    </div>
+
+    <!-- Zone & benchmarks -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon teal">🗺️</div>
+        <div>
+          <div class="card-title">Zone &amp; Historical Benchmarks</div>
+          <div class="card-desc">Comparing predicted income against Gonsave historical data</div>
+        </div>
+      </div>
+
+      <div class="zone-row">
+        <span style="font-size:12px;font-weight:600;color:var(--muted)">Identified zone:</span>
+        <div class="zone-pill">📍 <span id="zone-display">Far East</span></div>
+        <span class="zone-note">· <span id="zone-count">168</span> historical orders in this zone</span>
+      </div>
+
+      <div id="bench-bars"></div>
+    </div>
+
+    <!-- Insights -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon orange">💡</div>
+        <div>
+          <div class="card-title">Model Insights</div>
+          <div class="card-desc">Data-driven observations for this order</div>
+        </div>
+      </div>
+      <div class="insights-grid" id="insights-grid"></div>
+    </div>
+
+    <!-- Model strip -->
+    <div class="model-strip">
+      <div class="model-badge">MODEL INFO</div>
+      <div class="model-text">
+        Ensemble model (zone 40% · km-bin 35% · stops 25%) with peak &amp; weekend multipliers ·
+        <strong>Recommended approach:</strong> Gradient Boosting Regressor (R² ≈ 0.84) ·
+        <strong>Min. dataset:</strong> 300+ orders · Created by Gonsave · Singapore · 2026
+      </div>
+    </div>
+
+  </div><!-- /results -->
+</div><!-- /wrap -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-note">
+      Insights that Improve Costs, Retention &amp; Performance<br>
+      Rider Profitability Estimator · Created by Gonsave · Singapore · 2026
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── DATA (from Week 252 analysis) ──
+const ZONE_DATA = {
+  'Far East':      { avg: 8.57, median: 8.60, avg_km: 3.11, count: 168 },
+  'Sengkang':      { avg: 7.68, median: 6.50, avg_km: 2.76, count: 57  },
+  'Ang Mo Kio':    { avg: 8.66, median: 7.10, avg_km: 3.36, count: 50  },
+  'SG South':      { avg: 6.17, median: 5.15, avg_km: 4.73, count: 48  },
+  'Woodlands':     { avg: 9.52, median: 9.20, avg_km: 3.89, count: 29  },
+  'Geylang':       { avg: 9.50, median: 9.55, avg_km: 3.52, count: 18  },
+  'Jurong West':   { avg: 7.57, median: 8.30, avg_km: 2.17, count: 14  },
+  'Jurong East':   { avg: 8.16, median: 9.00, avg_km: 3.06, count: 13  },
+  'Bukit Panjang': { avg: 6.39, median: 5.10, avg_km: 1.26, count: 8   },
+  'Yishun':        { avg: 15.30,median:15.30, avg_km: 6.20, count: 1   },
+};
+const GLOBAL_AVG    = 8.21;
+const GLOBAL_MEDIAN = 8.02;
+const KM_BINS = [
+  { lo:0,  hi:2,  avg:5.34,  med:4.90  },
+  { lo:2,  hi:4,  avg:8.19,  med:8.80  },
+  { lo:4,  hi:6,  avg:11.23, med:12.10 },
+  { lo:6,  hi:10, avg:9.96,  med:10.90 },
+  { lo:10, hi:99, avg:19.15, med:19.15 },
+];
+const STOPS_AVG = { 0:6.98, 2:8.88, 3:12.41, 4:13.27 };
+
+const state = { day: 'weekday' };
+const PEAK_HOURS_CONST = [11,12,13,14,17,18,19,20];
+const PEAK_LABELS = {
+  11:'🔥 Lunch Peak (11–14h)', 12:'🔥 Lunch Peak (11–14h)',
+  13:'🔥 Lunch Peak (11–14h)', 14:'🔥 Lunch Peak (11–14h)',
+  17:'🔥 Dinner Peak (17–20h)', 18:'🔥 Dinner Peak (17–20h)',
+  19:'🔥 Dinner Peak (17–20h)', 20:'🔥 Dinner Peak (17–20h)',
+};
+
+function autoSetPeak(val) {
+  const h = parseInt(val);
+  const el = document.getElementById('peak-indicator');
+  if (PEAK_HOURS_CONST.includes(h)) {
+    el.style.background = 'rgba(203,60,4,0.08)';
+    el.style.borderColor = 'rgba(203,60,4,0.25)';
+    el.style.color = 'var(--orange)';
+    el.textContent = PEAK_LABELS[h];
+  } else {
+    el.style.background = 'rgba(138,126,128,0.08)';
+    el.style.borderColor = 'rgba(138,126,128,0.2)';
+    el.style.color = 'var(--muted)';
+    el.textContent = '💤 Off-Peak Hour';
+  }
+}
+
+function setToggle(group, val, btn) {
+  state[group] = val;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function fmt(n) { return '$' + n.toFixed(2); }
+
+function estimate() {
+  const km      = parseFloat(document.getElementById('km').value)    || 3;
+  const hour    = parseInt(document.getElementById('hour').value)     || 12;
+  const stops   = parseInt(document.getElementById('stops').value)    || 0;
+  const zone    = document.getElementById('zone').value;
+  const PEAK_HOURS = [11,12,13,14,17,18,19,20];
+  const isPeak  = PEAK_HOURS.includes(hour);
+  const isWknd  = state.day  === 'weekend';
+
+  const zd      = ZONE_DATA[zone] || ZONE_DATA['Far East'];
+  const kmBin   = KM_BINS.find(b => km >= b.lo && km < b.hi) || KM_BINS[KM_BINS.length-1];
+  const stopKey = [0,2,3,4].reduce((p,c) => Math.abs(c-stops)<Math.abs(p-stops)?c:p);
+
+  // Weighted ensemble
+  let pred = zd.avg * 0.40 + kmBin.avg * 0.35 + STOPS_AVG[stopKey] * 0.25;
+  if (isPeak) pred *= 1.12; else pred *= 0.93;
+  if (isWknd) pred *= 1.05;
+  pred = Math.max(2.5, Math.min(pred, 22));
+
+  const costPerOrder = pred * 1.28;
+  const estMinutes  = Math.max(10, km * 3.5 + 8); // estimated duration from km
+  const hourlyRate   = pred / (estMinutes / 60);
+
+  // Classification
+  let cls, title, desc, icon;
+  const pct = (pred / GLOBAL_AVG) * 100;
+  if (pred >= GLOBAL_AVG * 1.15) {
+    cls   = 'high';
+    title = 'Highly Profitable';
+    desc  = `Predicted income of ${fmt(pred)} is ${(pct-100).toFixed(0)}% above the historical average of ${fmt(GLOBAL_AVG)}. This order is worth prioritising — strong earning potential for distance and time invested.`;
+    icon  = '🚀';
+  } else if (pred >= GLOBAL_AVG * 0.85) {
+    cls   = 'normal';
+    title = 'Normal / Acceptable';
+    desc  = `Predicted income of ${fmt(pred)} is in line with the historical average of ${fmt(GLOBAL_AVG)}. This is a standard order — consistent earnings with no significant upside or downside.`;
+    icon  = '✅';
+  } else {
+    cls   = 'low';
+    title = 'Low Profitability';
+    desc  = `Predicted income of ${fmt(pred)} is ${(100-pct).toFixed(0)}% below the historical average of ${fmt(GLOBAL_AVG)}. Consider the time and distance cost carefully before accepting.`;
+    icon  = '⚠️';
+  }
+
+  // ── RENDER ──
+  document.getElementById('results').style.display = 'block';
+  setTimeout(() => document.getElementById('results').scrollIntoView({ behavior:'smooth', block:'start' }), 80);
+
+  // Profitability
+  const pc = document.getElementById('prof-card');
+  pc.className = `prof-card ${cls}`;
+  document.getElementById('prof-title').textContent = title;
+  document.getElementById('prof-desc').textContent  = desc;
+  document.getElementById('prof-icon').textContent  = icon;
+
+  // Metrics
+  document.getElementById('m-income').innerHTML      = `<sup>$</sup>${pred.toFixed(2)}`;
+  document.getElementById('m-income-note').textContent = `Zone: ${zone} · excl. tip`;
+  document.getElementById('m-cost').innerHTML        = `<sup>$</sup>${costPerOrder.toFixed(2)}`;
+  document.getElementById('m-cost-note').textContent = `≈ ${((costPerOrder-pred)/costPerOrder*100).toFixed(0)}% estimated platform margin`;
+  document.getElementById('m-hourly').innerHTML      = `<sup>$</sup>${hourlyRate.toFixed(2)}<sub>/hr</sub>`;
+  document.getElementById('m-hourly-note').textContent = `Est. ${Math.round(estMinutes)}min duration · hour ${hour}:00`;
+
+  // Zone
+  document.getElementById('zone-display').textContent = zone;
+  document.getElementById('zone-count').textContent   = zd.count;
+
+  // Benchmarks
+  const benchmarks = [
+    { name: 'This Order',    val: pred,          color: cls==='high'?'#37b09b':cls==='normal'?'#e8a020':'#cb3c04' },
+    { name: 'Zone Avg',      val: zd.avg,        color: '#cb3c04' },
+    { name: 'Zone Median',   val: zd.median,     color: '#e07050' },
+    { name: 'Global Avg',    val: GLOBAL_AVG,    color: '#37b09b' },
+    { name: 'Global Median', val: GLOBAL_MEDIAN, color: '#5fc4b0' },
+  ];
+  const maxB = Math.max(...benchmarks.map(b=>b.val)) * 1.08;
+
+  document.getElementById('bench-bars').innerHTML = benchmarks.map(b => `
+    <div class="bench-row">
+      <div class="bench-name">${b.name}</div>
+      <div class="bench-track">
+        <div class="bench-fill" style="width:0%;background:${b.color}" data-w="${(b.val/maxB*100).toFixed(1)}"></div>
+      </div>
+      <div class="bench-amt">${fmt(b.val)}</div>
+    </div>
+  `).join('');
+
+  // Insights
+  const insArr = [];
+
+  if (stops >= 3) {
+    insArr.push({ icon:'📦', t:'Stacked Order Bonus', p:`${stops} stops typically earn ${fmt(STOPS_AVG[stopKey])} on average — significantly above single-stop orders (${fmt(6.98)}).` });
+  } else if (stops === 0) {
+    insArr.push({ icon:'📦', t:'Single Stop Order', p:`Single-stop orders average ${fmt(6.98)}. Stacking 2+ orders can increase income by 20–90%.` });
+  } else {
+    insArr.push({ icon:'📦', t:'2-Stop Stacked', p:`2-stop orders earn ~${fmt(8.88)} on average — a 27% boost over single-stop orders.` });
+  }
+
+  insArr.push(isPeak
+    ? { icon:'⏰', t:'Peak Hour Detected', p:'Lunch (11–14h) and dinner (17–20h) peaks add ~12% to income. You\'re operating in the highest-demand window.' }
+    : { icon:'⏰', t:'Off-Peak Period', p:`Off-peak hours see ~8% lower income. Focus on high-density zones like Far East or Woodlands to compensate.` }
+  );
+
+  if (km < 2) {
+    insArr.push({ icon:'📍', t:'Short Distance', p:`Sub-2km orders average ${fmt(5.34)}. Quick turnaround but lower income. Stack orders to improve per-hour rate.` });
+  } else if (km >= 4 && km < 6) {
+    insArr.push({ icon:'📍', t:'Optimal Distance Range', p:`4–6km is the sweet spot — highest avg income at ${fmt(11.23)}. This distance balances time cost and payout well.` });
+  } else if (km >= 6) {
+    insArr.push({ icon:'📍', t:'Long Distance', p:`Orders over 6km show higher variance. Monitor whether payout justifies extended travel time.` });
+  } else {
+    insArr.push({ icon:'📍', t:'Solid Mid-Range Distance', p:`2–4km orders average ${fmt(8.19)} — a reliable, consistent earning range.` });
+  }
+
+  const zoneInsights = {
+    'Woodlands':     `Woodlands ranks top for avg income (${fmt(9.52)}) with consistent long distances.`,
+    'Geylang':       `Geylang has the highest median income (${fmt(9.55)}) — excellent zone for profitability.`,
+    'SG South':      `SG South has the lowest avg (${fmt(6.17)}) despite high km. Evaluate opportunity cost carefully.`,
+    'Bukit Panjang': `Bukit Panjang is a low-density zone with short distances and below-average income.`,
+    'Far East':      `Far East leads in volume (168 orders) with consistent avg income of ${fmt(8.57)}.`,
+  };
+  insArr.push({ icon:'🗺️', t:`Zone: ${zone}`, p: zoneInsights[zone] || `${zone} has ${zd.count} historical orders with avg income of ${fmt(zd.avg)}.` });
+
+  document.getElementById('insights-grid').innerHTML = insArr.map(i => `
+    <div class="insight-item">
+      <div class="ins-icon">${i.icon}</div>
+      <div>
+        <div class="ins-title">${i.t}</div>
+        <div class="ins-text">${i.p}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.bench-fill').forEach(el => {
+      const w = el.dataset.w;
+      el.style.width = '0%';
+      setTimeout(() => { el.style.width = w + '%'; }, 120);
+    });
+  });
+}
+</script>
+</body>
+</html>
